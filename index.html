@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday, Dhosth! ✨</title>
+    <!-- Google Fonts: Great Vibes (script), Outfit (body), Sacramento (letter heading) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Outfit:wght@300;400;500;600;700&family=Sacramento&family=Playpen+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Paper Texture Overlay -->
+    <div class="paper-overlay"></div>
+
+    <!-- Canvas for Floating Confetti, Balloons, Stars, Hearts across the whole site -->
+    <canvas id="particles-canvas"></canvas>
+
+    <!-- Music Control Button (Floating) -->
+    <button id="music-toggle" class="music-btn hidden" aria-label="Toggle Background Music">
+        <div class="music-icon-wrapper">
+            <span class="music-wave wave-1"></span>
+            <span class="music-wave wave-2"></span>
+            <span class="music-wave wave-3"></span>
+        </div>
+        <span class="music-text">Muted</span>
+    </button>
+
+    <!-- Background Music Audio Element (Fallback Web Audio synth will also be available) -->
+    <audio id="bg-music" loop>
+        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- ==================== 1. LOADING SCREEN ==================== -->
+    <div id="loading-screen">
+        <!-- Floating canvas for loading screen particles -->
+        <canvas id="loading-canvas"></canvas>
+
+        <!-- Cute peeking kittens at the top corners -->
+        <div class="peeking-kitten top-left">
+            <img src="assets/kitten.png" alt="Cute Kitten Peeking">
+        </div>
+        <div class="peeking-kitten top-right">
+            <img src="assets/kitten.png" alt="Cute Kitten Peeking">
+        </div>
+
+        <div class="loading-center-content">
+            <!-- Animated SVG Birthday Cake -->
+            <div class="cake-container">
+                <svg id="birthday-cake" viewBox="0 0 200 200" width="180" height="180">
+                    <!-- Plate -->
+                    <path d="M 20,160 Q 100,185 180,160 Q 100,175 20,160 Z" fill="#ebd6bf" stroke="#8d6e63" stroke-width="2" />
+                    <ellipse cx="100" cy="160" rx="70" ry="10" fill="#f5ebe0" stroke="#8d6e63" stroke-width="1.5" />
+                    
+                    <!-- Cake Bottom Layer -->
+                    <rect x="45" y="115" width="110" height="35" rx="5" fill="#f8dad0" stroke="#8d6e63" stroke-width="2" />
+                    <!-- Bottom Frosting drips -->
+                    <path d="M 45,120 Q 55,130 65,120 Q 75,130 85,120 Q 95,130 105,120 Q 115,130 125,120 Q 135,130 145,120 Q 155,130 155,120 L 155,115 L 45,115 Z" fill="#fcd2d1" />
+                    
+                    <!-- Cake Top Layer -->
+                    <rect x="55" y="85" width="90" height="30" rx="5" fill="#f4eeeb" stroke="#8d6e63" stroke-width="2" />
+                    <!-- Top Frosting drips -->
+                    <path d="M 55,90 Q 65,98 75,90 Q 85,98 95,90 Q 105,98 115,90 Q 125,98 135,90 Q 145,98 145,90 L 145,85 L 55,85 Z" fill="#fae1dd" />
+                    
+                    <!-- Sprinkles on cake -->
+                    <circle cx="70" cy="100" r="2" fill="#ffd166" />
+                    <circle cx="95" cy="105" r="2" fill="#06d6a0" />
+                    <circle cx="120" cy="100" r="2" fill="#118ab2" />
+                    <circle cx="130" cy="108" r="2" fill="#ef476f" />
+                    
+                    <circle cx="65" cy="135" r="2.5" fill="#ef476f" />
+                    <circle cx="90" cy="140" r="2.5" fill="#ffd166" />
+                    <circle cx="110" cy="132" r="2.5" fill="#06d6a0" />
+                    <circle cx="135" cy="138" r="2.5" fill="#118ab2" />
+                    
+                    <!-- Birthday Candle (Interactive) -->
+                    <g id="candle" class="unlit">
+                        <!-- Candle stick -->
+                        <rect x="96" y="55" width="8" height="30" rx="2" fill="#e9c46a" stroke="#8d6e63" stroke-width="1.5" />
+                        <!-- Diagonal stripes on candle -->
+                        <path d="M 96,62 L 104,58 M 96,72 L 104,68 M 96,82 L 104,78" stroke="#e76f51" stroke-width="1.5" />
+                        <!-- Wick -->
+                        <line x1="100" y1="55" x2="100" y2="48" stroke="#4a4a4a" stroke-width="1.5" />
+                        <!-- Flame (hidden initially, animates when lit) -->
+                        <g id="flame" class="hidden-flame">
+                            <!-- Inner Flame -->
+                            <path d="M 100,48 Q 95,35 100,22 Q 105,35 100,48 Z" fill="#ffd166" filter="url(#glow)" />
+                            <!-- Outer Flame -->
+                            <path d="M 100,46 Q 97,38 100,28 Q 103,38 100,46 Z" fill="#e76f51" />
+                        </g>
+                    </g>
+                    
+                    <defs>
+                        <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+                            <feGaussianBlur stdDeviation="3" result="blur" />
+                            <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                        </filter>
+                    </defs>
+                </svg>
+            </div>
+
+            <!-- Loading text and progress -->
+            <h2 id="loading-text">Preparing a little surprise...</h2>
+            <div class="loading-bar-container">
+                <div id="loading-bar"></div>
+            </div>
+            
+            <div class="click-to-start hidden" id="start-prompt">
+                <button class="btn btn-primary" id="btn-enter">Click to open your surprise ❤️</button>
+            </div>
+        </div>
+
+        <!-- Cute sitting teddy bears on the bottom corners -->
+        <div class="sitting-bear bottom-left">
+            <img src="assets/teddy_bear.png" alt="Cute Teddy Bear Sitting">
+        </div>
+        <div class="sitting-bear bottom-right">
+            <img src="assets/teddy_bear.png" alt="Cute Teddy Bear Sitting">
+        </div>
+    </div>
+
+    <!-- ==================== MAIN CONTENT WRAPPER ==================== -->
+    <main id="main-content" class="hidden">
+
+        <!-- ==================== 2. HERO SECTION ==================== -->
+        <section id="hero" class="section">
+            <div class="decorations-layer">
+                <span class="doodle doodle-star" style="top: 15%; left: 10%;">⭐</span>
+                <span class="doodle doodle-balloon" style="top: 25%; right: 12%;">🎈</span>
+                <span class="doodle doodle-heart" style="top: 50%; left: 8%;">💖</span>
+                <span class="doodle doodle-ribbon" style="top: 60%; right: 8%;">🎀</span>
+            </div>
+            <div class="hero-container container">
+                <div class="hero-header">
+                    <h1 class="hero-title reveal-item">🎉 Happy Birthday 🎉</h1>
+                    <p class="hero-subtitle reveal-item">To My Dearest Best Friend ❤️</p>
+                </div>
+
+                <!-- Short Emotional Quote -->
+                <div class="quote-box reveal-item sketch-border">
+                    <div class="quote-decor top-left-decor">🌸</div>
+                    <div class="quote-decor bottom-right-decor">🌸</div>
+                    <p class="quote-text">
+                        "Some people enter our lives and become unforgettable chapters. Thank you for being one of mine."
+                    </p>
+                </div>
+                
+                <div class="scroll-indicator reveal-item">
+                    <span class="scroll-arrow">↓</span>
+                    <span class="scroll-txt">Scroll for memories</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 3. MEMORIES GALLERY ==================== -->
+        <section id="memories" class="section">
+            <div class="decorations-layer">
+                <span class="doodle doodle-flower" style="top: 10%; right: 15%;">🌸</span>
+                <span class="doodle doodle-star" style="top: 40%; left: 5%;">✨</span>
+                <span class="doodle doodle-smile" style="top: 75%; right: 5%;">😊</span>
+            </div>
+            <div class="container">
+                <h2 class="section-title">Sweetest Memories</h2>
+                <p class="section-desc">Our laughs, our steps, our milestones together.</p>
+
+                <div class="memory-grid">
+                    <!-- Dynamically populated by script.js -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 4. VIDEO MEMORIES ==================== -->
+        <section id="videos" class="section">
+            <div class="decorations-layer">
+                <span class="doodle doodle-gift" style="top: 20%; left: 10%;">🎁</span>
+                <span class="doodle doodle-balloon" style="top: 50%; right: 10%;">🎈</span>
+            </div>
+            <div class="container">
+                <h2 class="section-title">Favorite Moments</h2>
+                <p class="section-desc">Clips of our most hilarious and comforting moments. Click to play!</p>
+
+                <div class="video-grid">
+                    <!-- Dynamically populated by script.js -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 5. FRIENDSHIP TIMELINE ==================== -->
+        <section id="timeline" class="section">
+            <div class="decorations-layer">
+                <span class="doodle doodle-heart" style="top: 30%; right: 15%;">💖</span>
+                <span class="doodle doodle-ribbon" style="top: 70%; left: 8%;">🎀</span>
+            </div>
+            <div class="container">
+                <h2 class="section-title">Our Timeline</h2>
+                <p class="section-desc">A little roadmap of how we got to this beautiful day.</p>
+
+                <div class="timeline-container">
+                    <div class="timeline-line"></div>
+                    
+                    <!-- Timeline Item 1 -->
+                    <div class="timeline-item reveal-item left">
+                        <div class="timeline-badge">🌸</div>
+                        <div class="timeline-content glass-card sketch-border">
+                            <h3>We Met</h3>
+                            <p>A simple greeting that marked the beginning of our cozy story. Who knew we would be this close?</p>
+                        </div>
+                    </div>
+
+                    <!-- Timeline Item 2 -->
+                    <div class="timeline-item reveal-item right">
+                        <div class="timeline-badge">❤️</div>
+                        <div class="timeline-content glass-card sketch-border">
+                            <h3>Became Friends</h3>
+                            <p>Late night messages, shared jokes, and realizing we are exactly the same level of crazy.</p>
+                        </div>
+                    </div>
+
+                    <!-- Timeline Item 3 -->
+                    <div class="timeline-item reveal-item left">
+                        <div class="timeline-badge">😂</div>
+                        <div class="timeline-content glass-card sketch-border">
+                            <h3>Endless Laughs</h3>
+                            <p>From inside jokes to crying with laughter over absolutely nothing at all in public places.</p>
+                        </div>
+                    </div>
+
+                    <!-- Timeline Item 4 -->
+                    <div class="timeline-item reveal-item right">
+                        <div class="timeline-badge">📸</div>
+                        <div class="timeline-content glass-card sketch-border">
+                            <h3>Countless Memories</h3>
+                            <p>Capturing beautiful snapshots, facing challenges together, and building an unbreakable trust.</p>
+                        </div>
+                    </div>
+
+                    <!-- Timeline Item 5 -->
+                    <div class="timeline-item reveal-item left">
+                        <div class="timeline-badge">🎂</div>
+                        <div class="timeline-content glass-card sketch-border">
+                            <h3>Another Birthday</h3>
+                            <p>Growing older, wiser, and celebrating another milestone. Blessed to walk this journey next to you!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 6. PHOTO GALLERY ==================== -->
+        <section id="gallery" class="section">
+            <div class="decorations-layer">
+                <span class="doodle doodle-star" style="top: 15%; right: 10%;">⭐</span>
+                <span class="doodle doodle-flower" style="top: 55%; left: 6%;">🌸</span>
+                <span class="doodle doodle-sparkle" style="top: 85%; right: 8%;">✨</span>
+            </div>
+            <div class="container">
+                <h2 class="section-title">Friendship Scrapbook</h2>
+                <p class="section-desc">A collection of lovely moments and sketches captured along the way.</p>
+
+                <div class="masonry-gallery">
+                    <!-- Dynamically populated by script.js -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 7. BIRTHDAY LETTER ==================== -->
+        <section id="birthday-letter" class="section">
+            <div class="decorations-layer">
+                <span class="doodle doodle-gift" style="top: 10%; right: 12%;">🎁</span>
+                <span class="doodle doodle-heart" style="top: 80%; left: 10%;">💖</span>
+            </div>
+            <div class="container">
+                <h2 class="section-title">A Special Note</h2>
+                <p class="section-desc">Open the envelope to read what's in my heart.</p>
+
+                <div class="envelope-wrapper reveal-item">
+                    <div class="letter-envelope" id="envelope">
+                        <!-- Envelope Flap -->
+                        <div class="envelope-flap"></div>
+                        <!-- Envelope Front Left & Right folds (styled in CSS) -->
+                        <div class="envelope-pocket"></div>
+                        
+                        <!-- Paper Letter inside -->
+                        <div class="paper-letter sketch-border" id="paper-letter">
+                            <div class="letter-header">
+                                <h3>For You ❤️</h3>
+                            </div>
+                            <div class="letter-body">
+                                <p>To my wonderful best friend,</p>
+                                <p>
+                                    As we celebrate another beautiful year of your life, I wanted to take a moment to write down what your friendship truly means to me. You have been the laughter in my happy moments and the anchor in my difficult ones.Gem 💎 ga negalam gemm uhhh...
+                                </p>
+                                <p>
+                                    Thank you for all the silly conversations, the quiet understanding, and the absolute comfort of knowing you are in my corner. Life is infinitely brighter, warmer, and more fun because you are in it.
+                                </p>
+                                <p>
+                                    I hope today brings you as much happiness as you bring to everyone around you. And we had lot of fights,happniens,sadness,silly conversations,personal things face togethr as a friend and an well wisher,whatever happens dont forget that i will never hate you and i will always there for you remember that and also remember mee to boz some time no noo... a lot of time you forgot me that i was alive . May all your dreams start taking shape, and may we write many more beautiful chapters of this friendship together.
+                                </p>
+                                <p class="letter-footer">
+                                    With all my love,<br>
+                                    <span class="editable-name" contenteditable="true" title="Double click to edit name">Your stupid friend </span>
+                                </p>
+                            </div>
+                            
+                            <!-- Gold Wax Seal -->
+                            <div class="wax-seal-container">
+                                <img src="assets/wax_seal.png" alt="Gold Wax Seal" id="wax-seal-img">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <p class="envelope-hint">Click the envelope to open and read the letter 💌</p>
+            </div>
+        </section>
+
+        <!-- ==================== 8. FINAL WISH & FOOTER ==================== -->
+        <section id="final-wish" class="section">
+            <div class="final-container container reveal-item">
+                <div class="final-box sketch-border">
+                    <h2 class="final-wish-text">"May your smile stay as beautiful as it is today."</h2>
+                    <p class="final-birthday-tag">Happy Birthday ❤️</p>
+                    <p class="final-signature"><span class="editable-signature" contenteditable="true">Your dhosth enum nan</span></p>
+                </div>
+                
+                <footer class="footer">
+                    <p>Designed with love for a lifelong friendship. ✨</p>
+                </footer>
+            </div>
+        </section>
+
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
